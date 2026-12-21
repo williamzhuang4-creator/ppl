@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PPL Home Gym — 13-Week Tracker</title>
+
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PPL Home Gym" />
+  <meta name="theme-color" content="#0B0D12" />
+
+  <!-- Inline SVG App Icon for iPhone Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B0D12'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='%23151922' stroke='%23F59E0B' stroke-width='5'/%3E%3Cg fill='%23F59E0B'%3E%3Crect x='36' y='83' width='108' height='14' rx='4'/%3E%3Crect x='46' y='54' width='16' height='72' rx='5'/%3E%3Crect x='118' y='54' width='16' height='72' rx='5'/%3E%3Crect x='28' y='66' width='12' height='48' rx='4'/%3E%3Crect x='140' y='66' width='12' height='48' rx='4'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0D12'/%3E%3Cg fill='%23F59E0B'%3E%3Crect x='10' y='29' width='44' height='6' rx='2'/%3E%3Crect x='15' y='18' width='7' height='28' rx='2'/%3E%3Crect x='42' y='18' width='7' height='28' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            obsidian: '#0B0D12',
+            surface: '#151922',
+            surface2: '#1C222E',
+            borderc: '#262C3A',
+            amberc: '#F59E0B',
+            emeraldc: '#10B981'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      background-color: #0B0D12;
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .safe-top { padding-top: calc(var(--sat) + 12px); }
+    .safe-bottom { padding-bottom: calc(var(--sab) + 10px); }
+    .content-pad-bottom { padding-bottom: calc(var(--sab) + 148px); }
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+    /* Smooth scrollbars for tables */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 min-h-screen antialiased selection:bg-amberc/30 selection:text-amber-200">
+
+  <!-- Main App Shell -->
+  <div id="app" class="max-w-lg mx-auto min-h-screen relative">
+    <!-- Dynamic Tab Views -->
+    <main id="main-content" class="content-pad-bottom"></main>
+
+    <!-- Floating Rest Timer Bar -->
+    <div id="rest-timer-bar" class="hidden fixed left-0 right-0 z-40 px-3 transition-all duration-200" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);">
+      <div class="max-w-lg mx-auto bg-surface2/95 backdrop-blur-md border border-amberc/40 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amberc/15 border border-amberc/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amberc" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div id="timer-display" class="text-xl font-extrabold tabular-nums text-amberc leading-none">02:30</div>
+            <div id="timer-label" class="text-[11px] text-slate-400 truncate mt-0.5">Rest Timer</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="adjustTimer(-15)" class="h-9 px-2.5 rounded-xl bg-surface border border-borderc text-xs font-semibold text-slate-200 active:scale-95">-15s</button>
+          <button onclick="adjustTimer(30)" class="h-9 px-2.5 rounded-xl bg-surface border border-borderc text-xs font-semibold text-slate-200 active:scale-95">+30s</button>
+          <button onclick="stopTimer()" class="h-9 px-3 rounded-xl bg-amberc text-obsidian text-xs font-bold active:scale-95">Skip</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-obsidian/95 backdrop-blur-lg border-t border-borderc safe-bottom">
+      <div class="max-w-lg mx-auto grid grid-cols-4 px-2 pt-1.5">
+        <button onclick="setTab('workout')" id="nav-workout" class="nav-btn flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-xl transition-colors">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M4 10h2.5v4H4zM17.5 10H20v4h-2.5zM6.5 8h2v8h-2zM15.5 8h2v8h-2zM8.5 11h7v2h-7z"/></svg>
+          <span class="text-[11px] font-semibold">Workout</span>
+        </button>
+        <button onclick="setTab('maxes')" id="nav-maxes" class="nav-btn flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-xl transition-colors">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span class="text-[11px] font-semibold">My Maxes</span>
+        </button>
+        <button onclick="setTab('schedule')" id="nav-schedule" class="nav-btn flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-xl transition-colors">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          <span class="text-[11px] font-semibold">Schedule</span>
+        </button>
+        <button onclick="setTab('install')" id="nav-install" class="nav-btn flex flex-col items-center justify-center py-1.5 min-h-[52px] rounded-xl transition-colors">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span class="text-[11px] font-semibold">Install</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Plate Loader Modal -->
+  <div id="plate-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closePlateModal()">
+    <div class="w-full max-w-lg bg-surface border-t sm:border border-borderc rounded-t-3xl sm:rounded-3xl p-5 safe-bottom shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amberc">Barbell Plate Loader</p>
+          <h3 id="plate-modal-title" class="text-xl font-extrabold text-white mt-0.5">225 lbs</h3>
+        </div>
+        <button onclick="closePlateModal()" class="w-10 h-10 rounded-xl bg-surface2 border border-borderc flex items-center justify-center text-slate-300 active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Visual Barbell Diagram -->
+      <div class="bg-obsidian border border-borderc rounded-2xl p-4 mb-4 overflow-x-auto">
+        <div id="plate-visual" class="flex items-center justify-center min-h-[112px]"></div>
+      </div>
+
+      <!-- Per-Side Breakdown -->
+      <div id="plate-breakdown" class="space-y-2 mb-4"></div>
+
+      <button onclick="closePlateModal()" class="w-full h-12 rounded-2xl bg-amberc text-obsidian font-extrabold text-sm active:scale-[0.99]">Done</button>
+    </div>
+  </div>
+
+  <!-- Generic Confirmation / Import Modal -->
+  <div id="dialog-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeDialog()">
+    <div class="w-full max-w-md bg-surface border border-borderc rounded-3xl p-5 shadow-2xl">
+      <h3 id="dialog-title" class="text-lg font-extrabold text-white mb-2"></h3>
+      <div id="dialog-body" class="text-sm text-slate-300 mb-4"></div>
+      <div id="dialog-actions" class="flex gap-2 justify-end"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-emeraldc text-obsidian font-bold text-xs px-4 py-2.5 rounded-full shadow-xl transition-opacity"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'ppl_home_gym_v1';
+
+    const DEFAULT_STATE = {
+      tab: 'workout',
+      current: { week: 1, day: 0 },
+      maxes: { squat: 275, bench: 205, deadlift: 335, frontSquat: '' },
+      settings: { unit: 'lbs', rounding: 5, barWeight: 45 },
+      warmupOpen: false,
+      logs: {}, // key: `w${week}_d${day}_${exId}` => [{weight, reps, done}, ...]
+      completedDays: {} // key: `w${week}_d${day}` => true
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          current: { ...DEFAULT_STATE.current, ...(parsed.current || {}) },
+          maxes: { ...DEFAULT_STATE.maxes, ...(parsed.maxes || {}) },
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          logs: parsed.logs || {},
+          completedDays: parsed.completedDays || {}
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. 13-WEEK WAVE SCHEDULE & WEIGHT MATH
+    // =========================================================================
+    const WAVE_SCHEDULE = {
+      1:  { phase: 1, phaseName: 'Base Hypertrophy',   pcts: [0.70, 0.75, 0.725],  reps: '8',    rpe: '8-9', deload: false },
+      2:  { phase: 1, phaseName: 'Base Hypertrophy',   pcts: [0.725, 0.775, 0.75], reps: '8',    rpe: '8-9', deload: false },
+      3:  { phase: 1, phaseName: 'Base Hypertrophy',   pcts: [0.75, 0.80, 0.775],  reps: '8',    rpe: '8-9', deload: false },
+      4:  { phase: 1, phaseName: 'Base Hypertrophy',   pcts: [0.775, 0.825, 0.80], reps: '6-8',  rpe: '8-9', deload: false },
+      5:  { phase: 1, phaseName: 'Base Hypertrophy',   pcts: [0.80, 0.85, 0.825],  reps: '6',    rpe: '8-9', deload: false },
+      6:  { phase: 1, phaseName: 'Base Hypertrophy',   pcts: [0.675, 0.70],        reps: '6',    rpe: '7',   deload: true, deloadLabel: 'SEMI-DELOAD' },
+      7:  { phase: 2, phaseName: 'Maximum Effort',     pcts: [0.75, 0.80, 0.775],  reps: '6-8',  rpe: '8-9', deload: false },
+      8:  { phase: 2, phaseName: 'Maximum Effort',     pcts: [0.775, 0.825, 0.80], reps: '6-8',  rpe: '8-9', deload: false },
+      9:  { phase: 2, phaseName: 'Maximum Effort',     pcts: [0.80, 0.85, 0.825],  reps: '6',    rpe: '8-9', deload: false },
+      10: { phase: 2, phaseName: 'Maximum Effort',     pcts: [0.825, 0.875, 0.85], reps: '6',    rpe: '9',   deload: false },
+      11: { phase: 3, phaseName: 'Supercompensation',  pcts: [0.70, 0.75, 0.725],  reps: '8-10', rpe: '8-9', deload: false },
+      12: { phase: 3, phaseName: 'Supercompensation',  pcts: [0.725, 0.775, 0.75], reps: '8-10', rpe: '9',   deload: false },
+      13: { phase: 3, phaseName: 'Supercompensation',  pcts: [0.60, 0.65],         reps: '8',    rpe: '6',   deload: true, deloadLabel: 'FULL DELOAD' }
+    };
+
+    const DAY_NAMES = ['Legs', 'Push', 'Pull', 'Full Body'];
+
+    function getEffective1RM(key) {
+      if (key === 'frontSquat') {
+        const fs = parseFloat(state.maxes.frontSquat);
+        if (!isNaN(fs) && fs > 0) return fs;
+        const sq = parseFloat(state.maxes.squat) || 0;
+        return sq * 0.8;
+      }
+      return parseFloat(state.maxes[key]) || 0;
+    }
+
+    function roundWeight(val) {
+      const inc = parseFloat(state.settings.rounding) || 5;
+      if (!val || val <= 0) return 0;
+      return Math.max(inc, Math.round(val / inc) * inc);
+    }
+
+    function calcWaveWeight(key, pct) {
+      const max = getEffective1RM(key);
+      if (!max) return 0;
+      return roundWeight(max * pct);
+    }
+
+    // =========================================================================
+    // 3. COMPLETE 13-WEEK HOME GYM PROGRAM DATA
+    // =========================================================================
+    function getWorkout(week, dayIdx) {
+      const meta = WAVE_SCHEDULE[week];
+      const p = meta.phase;
+      const isWk6 = week === 6;
+      const isWk13 = week === 13;
+
+      const warmupItems = [
+        '5 min light cardio (jumping jacks, brisk walk, or jog in place)',
+        ...(dayIdx === 0 || dayIdx === 3 ? ['Front/Back & Side/Side Leg Swings — 1 × 12/leg'] : []),
+        'Arm Swings — 1 × 12',
+        'Light DB External Rotation — 1 × 15/side'
+      ];
+
+      let exercises = [];
+      let restAfterBadge = (dayIdx === 2 || dayIdx === 3) ? 'Mandatory 1–2 Rest Days After' : null;
+
+      // ---------------- PHASE 1 (WEEKS 1–6) ----------------
+      if (p === 1) {
+        if (dayIdx === 0) {
+          exercises = [
+            { id: 'p1_sq', name: 'Barbell Back Squat', mainLiftKey: 'squat', wu: '1-2', restLabel: '3-4 min', restSec: 210, note: 'Sit back and down, keep upper back tight to bar. Wave: -5% → Top → -2.5%.' },
+            { id: 'p1_rdl', name: 'Barbell RDL', wu: '2', sets: isWk6 ? 2 : 3, reps: '8-10', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Neutral lower back, push hips back, feel hamstring stretch.' },
+            { id: 'p1_lunge', name: 'DB Walking Lunge', wu: '1', sets: 2, reps: '10/leg', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Medium strides, minimize push-off from rear leg.' },
+            { id: 'p1_nordic', name: 'Nordic Ham Curl (or DB Leg Curl)', wu: '1', sets: isWk6 ? 2 : 3, reps: '10-12', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Control the lowering phase, squeeze hamstrings hard.' },
+            { id: 'p1_calf', name: 'Standing Barbell/DB Calf Raise', wu: '1', sets: isWk6 ? 2 : 4, reps: '10-12', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Full stretch at bottom on a plate/block, pause, press high onto toes.' },
+            { id: 'p1_crunch', name: 'Plate-Weighted Crunch', wu: '1', sets: isWk6 ? 2 : 3, reps: '10-12', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Hold plate to chest, round spine and crunch hard.' }
+          ];
+        } else if (dayIdx === 1) {
+          exercises = [
+            { id: 'p1_bench', name: 'Barbell Bench Press', mainLiftKey: 'bench', wu: '1-2', restLabel: '3-4 min', restSec: 210, note: 'Comfortable arch, quick pause on chest, explode up. Wave: -5% → Top → -2.5%.' },
+            { id: 'p1_arnold', name: 'Standing DB Arnold Press', wu: '2', sets: isWk6 ? 2 : 3, reps: '8-10', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Start palms facing in, rotate palms forward as you press overhead.' },
+            { id: 'p1_flye', name: 'Dumbbell Flye', superset: 'A1', wu: '1', sets: 2, reps: '12-15', rpe: isWk6 ? '8' : '9-10', restLabel: '0s', restSec: 0, note: 'Deep stretch at bottom, move straight into A2 Pec Stretch.' },
+            { id: 'p1_pecstr', name: 'Pec Static Stretch', superset: 'A2', wu: '0', sets: 2, reps: '30s hold', rpe: '7/10', restLabel: '1-2 min', restSec: 90, note: 'Hold doorway/rack pec stretch for 30 seconds at 7/10 stretch intensity.', isHold: true },
+            { id: 'p1_latr', name: 'Dumbbell Lateral Raise', wu: '1', sets: isWk6 ? 2 : 3, reps: '12-15', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Sweep dumbbells out to sides, slight lean forward, control negative.' },
+            { id: 'p1_skull', name: 'Dumbbell Skull Crusher', wu: '1', sets: isWk6 ? 2 : 3, reps: '12-15', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Lower dumbbells behind head for full stretch, extend smoothly.' },
+            { id: 'p1_ohtri', name: 'Single-Arm Overhead DB Triceps Ext', wu: '0', sets: 2, reps: '10-12/arm', rpe: isWk6 ? '8' : '10', restLabel: '1-2 min', restSec: 90, note: 'Deep stretch behind head, keep elbow steady.' }
+          ];
+        } else if (dayIdx === 2) {
+          exercises = [
+            { id: 'p1_pullf', name: 'Pull-Up (Feeder Sets)', wu: '0', sets: 4, reps: '8-10', rpe: '5→7→8→10', restLabel: '2-3 min', restSec: 150, note: 'Build difficulty each set (band-assisted to bodyweight/weighted); Set 4 hit failure.' },
+            { id: 'p1_pullr', name: 'Pull-Up (Failure Rest-Pause)', wu: '0', sets: 1, reps: 'AMRAP + 5', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Hit failure, rest 15s (or drop added weight), knock out 5 controlled reps.' },
+            { id: 'p1_tbar', name: 'Barbell T-Bar Row (Row Attachment)', wu: '2', sets: 3, reps: '10-12', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Vary grip width across sets if possible; drive elbows back, squeeze mid-back.' },
+            { id: 'p1_pullover', name: 'Bottom-Half DB Lat Pullover', superset: 'A1', wu: '1', sets: 2, reps: '10-12', rpe: isWk6 ? '8' : '9-10', restLabel: '0s', restSec: 0, note: 'Cut out top half of ROM — stay entirely in the stretched bottom half.' },
+            { id: 'p1_latstr', name: 'Lat Static Stretch', superset: 'A2', wu: '0', sets: 2, reps: '30s hold', rpe: '7/10', restLabel: '1-2 min', restSec: 90, note: 'Hang from pull-up bar or hold rack post for 30s lat stretch at 7/10 intensity.', isHold: true },
+            { id: 'p1_revfly', name: 'Bent-Over Reverse DB Flye', wu: '1', sets: 3, reps: '12-15', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Hinge forward, sweep weights out wide targeting rear delts.' },
+            { id: 'p1_curl', name: 'Barbell / DB Curl', wu: '1', sets: isWk6 ? 2 : 3, reps: '6-8', rpe: isWk6 ? '8' : '9-10', restLabel: '1-2 min', restSec: 90, note: 'Strict form, minimize torso swing, squeeze biceps hard.' },
+            { id: 'p1_spider', name: 'Bottom-Half DB Spider Curl', wu: '0', sets: 2, reps: '10-12', rpe: isWk6 ? '8' : '10', restLabel: '1-2 min', restSec: 90, note: 'Chest on incline bench; stay in the bottom stretched half of the curl.' }
+          ];
+        } else {
+          exercises = [
+            { id: 'p1_dl', name: 'Barbell Deadlift', mainLiftKey: 'deadlift', wu: '1-2', restLabel: '3-5 min', restSec: 240, note: 'Brace lats, pull slack out of bar. Wave: -5% → Top → -2.5%.' },
+            { id: 'p1_cginc', name: 'Close-Grip Barbell Incline Press', wu: '2', sets: isWk6 ? 2 : 3, reps: isWk6 ? '8, 5' : '8, 5, 12', rpe: isWk6 ? '7' : '8-9', restLabel: '3-4 min', restSec: 210, note: '45° incline, grip just outside shoulder width.' },
+            { id: 'p1_chin', name: 'Chin-Up (Underhand)', wu: '2', sets: 2, reps: '8-10', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Underhand grip, pull chest to bar, add weight if needed.' },
+            { id: 'p1_goblet', name: 'Goblet Squat (or DB Split Squat)', wu: '2', sets: isWk6 ? 2 : 3, reps: '10-12', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Upright torso, full quad depth, don\'t round lower back.' },
+            { id: 'p1_kroc', name: 'Kroc Row (Heavy 1-Arm DB Row)', wu: '2', sets: 2, reps: '10-12/arm', rpe: isWk6 ? '7' : '8-9', restLabel: '2-3 min', restSec: 150, note: 'Go heavy with mild acceptable body English; use straps if needed.' },
+            { id: 'p1_diamond', name: 'Diamond Pushup', wu: '0', sets: 1, reps: 'AMRAP', rpe: '10', restLabel: '0s', restSec: 0, note: 'Hands close in diamond shape, smooth tempo to failure.' }
+          ];
+        }
+      }
+
+      // ---------------- PHASE 2 (WEEKS 7–10) ----------------
+      else if (p === 2) {
+        if (dayIdx === 0) {
+          exercises = [
+            { id: 'p2_sq', name: 'Barbell Back Squat', mainLiftKey: 'squat', wu: '1-2', restLabel: '3-5 min', restSec: 240, note: 'Heavy wave progression; keep upper back tight.' },
+            { id: 'p2_rdl', name: 'Barbell RDL', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '3-4 min', restSec: 210, note: 'Push to true max effort with clean hinge mechanics.' },
+            { id: 'p2_step', name: 'DB Step-Up (or Heavy Goblet Squat)', wu: '2', sets: 2, reps: '6-8', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Focus tension on quads; step onto bench cleanly.' },
+            { id: 'p2_calf', name: 'Standing Barbell/DB Calf Raise', wu: '2', sets: 3, reps: '4-6', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Heavy load, full stretch at bottom, no bouncing.' },
+            { id: 'p2_crunch', name: 'Plate-Weighted Crunch', wu: '2', sets: 3, reps: '6-8', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Heavy plate on chest, round spine fully.' }
+          ];
+        } else if (dayIdx === 1) {
+          exercises = [
+            { id: 'p2_bench', name: 'Barbell Bench Press', mainLiftKey: 'bench', wu: '1-2', restLabel: '3-5 min', restSec: 240, note: 'Heavy wave progression; quick chest pause.' },
+            { id: 'p2_hinc', name: 'High-Incline DB Press', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '3-4 min', restSec: 210, note: '45–60° bench incline, lower with control to upper chest.' },
+            { id: 'p2_latr', name: 'Dumbbell Lateral Raise', wu: '2', sets: 2, reps: '6-8', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Heavy but controlled; squeeze side delts.' },
+            { id: 'p2_skull', name: 'DB Floor Skull Crusher', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Lie on floor/bench, resist the negative.' },
+            { id: 'p2_kick', name: 'DB Triceps Kickback', wu: '1', sets: 2, reps: '6-8/arm', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Lean forward, lock elbow behind torso for full contraction.' }
+          ];
+        } else if (dayIdx === 2) {
+          exercises = [
+            { id: 'p2_wpull', name: 'Weighted Pull-Up (Neutral/Overhand)', wu: '2', sets: 3, reps: '4-6', rpe: '10', restLabel: '3-4 min', restSec: 210, note: 'Pull elbows down against sides; add weight via belt/DB between feet.' },
+            { id: 'p2_pendlay', name: 'Pendlay Row', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '3-4 min', restSec: 210, note: 'Bar starts dead on floor each rep; explosive pull to lower chest.' },
+            { id: 'p2_revfly', name: 'Bent-Over Reverse DB Flye', wu: '2', sets: 2, reps: '6-8', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Sweep weights "out", not "back".' },
+            { id: 'p2_curl', name: 'Barbell / DB Curl', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Arc weight out and up, squeeze biceps.' },
+            { id: 'p2_hammer', name: 'Hammer Cheat Curl', wu: '1', sets: 1, reps: '4-6', rpe: '10', restLabel: '0s', restSec: 0, note: 'Slight momentum on way up, slow controlled negative with elbows pinned.' }
+          ];
+        } else {
+          const isDeadliftWk = (week === 8 || week === 10);
+          exercises = [
+            isDeadliftWk
+              ? { id: 'p2_dl', name: 'Barbell Deadlift', mainLiftKey: 'deadlift', wu: '1-2', restLabel: '3-5 min', restSec: 240, note: 'Heavy deadlift wave; sumo or conventional.' }
+              : { id: 'p2_bss', name: 'DB Bulgarian Split Squat', wu: '2', sets: 2, reps: '4-6/leg', rpe: '9-10', restLabel: '3-5 min', restSec: 240, note: 'Rear foot on bench, knees forward over toes for max quad tension.' },
+            { id: 'p2_ohp', name: 'Seated DB Shoulder Press', wu: '2', sets: 2, reps: '6-8', rpe: '10', restLabel: '3-4 min', restSec: 210, note: 'Full ROM all the way down, upright torso.' },
+            { id: 'p2_tbar', name: 'Barbell T-Bar Row (Row Attachment)', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '3-4 min', restSec: 210, note: 'Close grip, drive elbows down and back, squeeze shoulder blades.' },
+            { id: 'p2_dip', name: 'Weighted Dip (Dip Attachment)', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '3-4 min', restSec: 210, note: 'Elbows tucked 45°, lean torso forward 15°.' },
+            { id: 'p2_nordic', name: 'Nordic Ham Curl (or DB Leg Curl)', wu: '2', sets: 2, reps: '4-6', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Max hamstring tension on lowering phase.' },
+            { id: 'p2_latr2', name: 'Dumbbell Lateral Raise', wu: '2', sets: 2, reps: '6-8', rpe: '10', restLabel: '2-3 min', restSec: 150, note: 'Focus on squeezing lateral delts.' }
+          ];
+        }
+      }
+
+      // ---------------- PHASE 3 (WEEKS 11–13) ----------------
+      else {
+        if (dayIdx === 0) {
+          exercises = [
+            { id: 'p3_fsq', name: 'Barbell Front Squat', mainLiftKey: 'frontSquat', wu: '1-2', restLabel: '2-3 min', restSec: 150, note: 'High-rep front squat wave (uses Front Squat 1RM or 80% of Back Squat). Keep torso upright.' },
+            { id: 'p3_rdl', name: 'Dumbbell RDL', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Emphasize hamstring stretch, neutral lower back.' },
+            { id: 'p3_lunge', name: 'DB Walking Lunge', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '8/leg' : '10/leg', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Medium strides, minimize push-off from rear leg.' },
+            { id: 'p3_slowham', name: 'SLOW Nordic Ham / DB Leg Curl (3-0-3)', wu: '1', sets: isWk13 ? 2 : 3, reps: '8', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Strict 3-second positive, 3-second negative tempo.' },
+            { id: 'p3_calf', name: 'Standing Barbell/DB Calf Raise', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Full stretch at bottom, no bounce.' },
+            { id: 'p3_plank', name: 'LLPT Plank', wu: '0', sets: isWk13 ? 1 : 3, reps: isWk13 ? '30s' : '20s', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Long-lever posterior-tilt plank: elbows under eyes, squeeze glutes hard.', isHold: true }
+          ];
+        } else if (dayIdx === 1) {
+          exercises = [
+            { id: 'p3_lowinc', name: 'Low Incline DB Press (15°)', wu: '2', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Low 15° incline, tuck elbows on negative, flare as you press.' },
+            { id: 'p3_ohp', name: 'Seated DB Shoulder Press', wu: '2', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '15', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Smooth continuous tension, no pausing between reps.' },
+            { id: 'p3_flye', name: 'Flat-to-Incline DB Flye', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '15' : '20', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Vary bench angle across sets (flat, low incline, 30° incline).' },
+            { id: 'p3_latr', name: 'Lean-In Constant-Tension DB Lat Raise', superset: 'A1', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '15', rpe: isWk13 ? '7' : '10', restLabel: '0s', restSec: 0, note: 'Lean against bench, never let arm rest at side.' },
+            { id: 'p3_deltstr', name: 'Side Delt Static Stretch', superset: 'A2', wu: '0', sets: isWk13 ? 2 : 3, reps: '30s hold', rpe: '7/10', restLabel: '1-2 min', restSec: 90, note: 'Pull arm across chest for 30s side delt stretch.', isHold: true },
+            { id: 'p3_skull', name: 'DB Floor Skull Crusher', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '15' : '20', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Both arms at once, resist negative.' },
+            { id: 'p3_cgpush', name: 'Close-Grip Pushup', wu: '0', sets: 1, reps: 'AMRAP', rpe: isWk13 ? '7' : '10', restLabel: '0s', restSec: 0, note: 'Hands narrow, smooth controlled reps to failure.' }
+          ];
+        } else if (dayIdx === 2) {
+          exercises = [
+            { id: 'p3_1arm', name: 'Single-Arm DB Row (Lat-Focused)', wu: '1', sets: 2, reps: isWk13 ? '12/arm' : '20/arm', rpe: isWk13 ? '6' : '9', restLabel: '1-2 min', restSec: 90, note: 'Pull elbow back toward hip in an arc to bias lats.' },
+            { id: 'p3_omni', name: 'Omni-Grip Pull-Up', wu: '1', sets: 3, reps: isWk13 ? '8-12' : '12-20 / AMRAP', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Set 1 wide overhand, Set 2 mid overhand, Set 3 close underhand.' },
+            { id: 'p3_csrow', name: 'Incline Chest-Supported DB Row', wu: '2', sets: isWk13 ? 2 : 4, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Chest on incline bench, squeeze shoulder blades together.' },
+            { id: 'p3_shrug', name: 'DB Shrug', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Shrug up and slightly back, squeeze upper traps.' },
+            { id: 'p3_revfly', name: 'Bent-Over Reverse DB Flye', wu: '1', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '7' : '10', restLabel: '1-2 min', restSec: 90, note: 'Swing weight "out", not "back".' },
+            { id: 'p3_hcurl', name: 'Heavy Barbell / DB Curl', wu: '2', sets: 1, reps: '4-6', rpe: isWk13 ? '7' : '9', restLabel: '1-2 min', restSec: 90, note: 'Heavy top set, arc bar out and squeeze.' },
+            { id: 'p3_21s', name: "DB Curl 21's", superset: 'A1', wu: '0', sets: isWk13 ? 1 : 2, reps: '21', rpe: isWk13 ? '7' : '10', restLabel: '0s', restSec: 0, note: '7 seated + 7 standing full ROM + 7 bottom-half curls.' },
+            { id: 'p3_bistr', name: 'Bicep Static Stretch', superset: 'A2', wu: '0', sets: isWk13 ? 1 : 2, reps: '30s hold', rpe: '7/10', restLabel: '1-2 min', restSec: 90, note: 'Arm behind back against rack post for 30s bicep stretch.', isHold: true }
+          ];
+        } else {
+          exercises = [
+            { id: 'p3_dl', name: 'Barbell Deadlift', mainLiftKey: 'deadlift', wu: '1-2', restLabel: '3-4 min', restSec: 210, note: 'High-rep deadlift wave. Brace lats, chest tall.' },
+            { id: 'p3_bench', name: 'Barbell Bench Press', mainLiftKey: 'bench', wu: '1-2', restLabel: '3-4 min', restSec: 210, note: 'High-rep bench wave. Quick pause on chest.' },
+            { id: 'p3_pullc', name: 'Pull-Up (Cluster Sets)', wu: '2', sets: isWk13 ? 4 : 6, reps: '3', rpe: isWk13 ? '6' : '7-8', restLabel: '15s', restSec: 15, note: 'Cluster sets: 3 reps, rest 15s, repeat 6x (4x in Wk 13).' },
+            { id: 'p3_goblet', name: 'Goblet Squat', wu: '2', sets: isWk13 ? 1 : 2, reps: isWk13 ? '12' : '20', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Keep torso upright, high-rep quad burn.' },
+            { id: 'p3_tbarc', name: 'Wide-Grip T-Bar Row (Cluster Sets)', wu: '2', sets: isWk13 ? 6 : 10, reps: '3', rpe: isWk13 ? '6' : '7-8', restLabel: '15s', restSec: 15, note: 'Cluster sets: 3 reps, rest 15s, repeat 10x (6x in Wk 13).' },
+            { id: 'p3_arnold', name: 'Standing DB Arnold Press', wu: '2', sets: isWk13 ? 2 : 3, reps: isWk13 ? '12' : '15', rpe: isWk13 ? '6' : '9', restLabel: '2-3 min', restSec: 150, note: 'Rotate palms forward as you press.' }
+          ];
+        }
+      }
+
+      // Hydrate main lift wave properties
+      exercises = exercises.map(ex => {
+        if (ex.mainLiftKey) {
+          return {
+            ...ex,
+            sets: meta.pcts.length,
+            pcts: meta.pcts,
+            reps: meta.reps,
+            rpe: meta.rpe
+          };
+        }
+        return ex;
+      });
+
+      return {
+        week,
+        dayIdx,
+        dayName: DAY_NAMES[dayIdx],
+        ...meta,
+        warmupItems,
+        restAfterBadge,
+        exercises
+      };
+    }
+
+    // =========================================================================
+    // 4. LOG HELPERS
+    // =========================================================================
+    function getLogKey(week, dayIdx, exId) {
+      return `w${week}_d${dayIdx}_${exId}`;
+    }
+
+    function getExLog(week, dayIdx, ex) {
+      const key = getLogKey(week, dayIdx, ex.id);
+      if (!state.logs[key]) {
+        state.logs[key] = Array.from({ length: ex.sets }, () => ({ weight: '', reps: '', done: false }));
+      } else if (state.logs[key].length < ex.sets) {
+        while (state.logs[key].length < ex.sets) {
+          state.logs[key].push({ weight: '', reps: '', done: false });
+        }
+      }
+      return state.logs[key];
+    }
+
+    function getPrevWeekWeight(week, dayIdx, exId, setIdx) {
+      if (week <= 1) return '';
+      for (let w = week - 1; w >= 1; w--) {
+        const key = getLogKey(w, dayIdx, exId);
+        if (state.logs[key] && state.logs[key][setIdx] && state.logs[key][setIdx].weight) {
+          return state.logs[key][setIdx].weight;
+        }
+      }
+      return '';
+    }
+
+    function getWorkoutProgress(week, dayIdx) {
+      const w = getWorkout(week, dayIdx);
+      let total = 0, done = 0;
+      w.exercises.forEach(ex => {
+        const logs = state.logs[getLogKey(week, dayIdx, ex.id)] || [];
+        total += ex.sets;
+        for (let i = 0; i < ex.sets; i++) {
+          if (logs[i] && logs[i].done) done++;
+        }
+      });
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    // =========================================================================
+    // 5. REST TIMER WITH WEB AUDIO CHIME
+    // =========================================================================
+    let timerInterval = null;
+    let timerRemaining = 0;
+    let timerExercise = '';
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.18);
+          osc.stop(ctx.currentTime + i * 0.18 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function startTimer(seconds, label) {
+      if (!seconds || seconds <= 0) return;
+      clearInterval(timerInterval);
+      timerRemaining = seconds;
+      timerExercise = label || 'Rest Timer';
+      updateTimerUI();
+      document.getElementById('rest-timer-bar').classList.remove('hidden');
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerRemaining = 0;
+          updateTimerUI();
+          playChime();
+          showToast('Rest complete — next set!');
+          setTimeout(() => {
+            if (timerRemaining === 0) stopTimer();
+          }, 2500);
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function adjustTimer(delta) {
+      timerRemaining = Math.max(5, timerRemaining + delta);
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('rest-timer-bar').classList.add('hidden');
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerRemaining / 60);
+      const s = timerRemaining % 60;
+      document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('timer-label').textContent = timerExercise;
+    }
+
+    // =========================================================================
+    // 6. BARBELL PLATE LOADER MODAL
+    // =========================================================================
+    function openPlateModal(targetWeight, label) {
+      const unit = state.settings.unit;
+      const bar = parseFloat(state.settings.barWeight) || (unit === 'kg' ? 20 : 45);
+      const weight = parseFloat(targetWeight) || 0;
+
+      document.getElementById('plate-modal-title').textContent = `${weight} ${unit}${label ? ' · ' + label : ''}`;
+
+      const standardPlates = unit === 'kg'
+        ? [25, 20, 15, 10, 5, 2.5, 1.25]
+        : [45, 35, 25, 10, 5, 2.5];
+
+      const plateStyles = {
+        45:   { h: 'h-24', w: 'w-4',   bg: 'bg-blue-500',    border: 'border-blue-300',   text: '45' },
+        35:   { h: 'h-20', w: 'w-4',   bg: 'bg-yellow-400',  border: 'border-yellow-200', text: '35' },
+        25:   { h: 'h-16', w: 'w-4',   bg: 'bg-emerald-500', border: 'border-emerald-300',text: '25' },
+        20:   { h: 'h-24', w: 'w-4',   bg: 'bg-blue-500',    border: 'border-blue-300',   text: '20' },
+        15:   { h: 'h-20', w: 'w-3.5', bg: 'bg-yellow-400',  border: 'border-yellow-200', text: '15' },
+        10:   { h: 'h-14', w: 'w-3.5', bg: 'bg-slate-200',   border: 'border-white',      text: '10' },
+        5:    { h: 'h-11', w: 'w-3',   bg: 'bg-amber-500',   border: 'border-amber-300',  text: '5'  },
+        2.5:  { h: 'h-9',  w: 'w-2.5', bg: 'bg-rose-500',    border: 'border-rose-300',   text: '2.5'},
+        1.25: { h: 'h-8',  w: 'w-2',   bg: 'bg-zinc-400',    border: 'border-zinc-200',   text: '1.25'}
+      };
+
+      const perSide = Math.max(0, (weight - bar) / 2);
+      let rem = perSide;
+      const loaded = [];
+
+      for (const p of standardPlates) {
+        while (rem >= p - 0.001) {
+          loaded.push(p);
+          rem -= p;
+        }
+      }
+
+      // Visual Barbell
+      const leftPlates = [...loaded].reverse().map(p => {
+        const st = plateStyles[p] || plateStyles[5];
+        return `<div class="${st.h} ${st.w} ${st.bg} border ${st.border} rounded-sm shrink-0 shadow"></div>`;
+      }).join('');
+      const rightPlates = loaded.map(p => {
+        const st = plateStyles[p] || plateStyles[5];
+        return `<div class="${st.h} ${st.w} ${st.bg} border ${st.border} rounded-sm shrink-0 shadow"></div>`;
+      }).join('');
+
+      document.getElementById('plate-visual').innerHTML = `
+        <div class="flex items-center gap-0.5">
+          <div class="w-4 h-3 bg-slate-500 rounded-l"></div>
+          ${leftPlates}
+          <div class="w-2 h-6 bg-slate-400 rounded-sm"></div>
+          <div class="w-24 sm:w-32 h-3 bg-slate-300 flex items-center justify-center text-[9px] font-black text-obsidian tracking-tighter">${bar}${unit}</div>
+          <div class="w-2 h-6 bg-slate-400 rounded-sm"></div>
+          ${rightPlates}
+          <div class="w-4 h-3 bg-slate-500 rounded-r"></div>
+        </div>
+      `;
+
+      // Breakdown list
+      const counts = {};
+      loaded.forEach(p => counts[p] = (counts[p] || 0) + 1);
+      const breakdownEl = document.getElementById('plate-breakdown');
+
+      if (weight <= bar) {
+        breakdownEl.innerHTML = `<div class="p-3 rounded-xl bg-surface2 border border-borderc text-sm text-slate-300 text-center">Empty barbell (${bar} ${unit}) — no plates needed.</div>`;
+      } else {
+        const chips = Object.entries(counts).map(([p, c]) => `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface2 border border-borderc">
+            <span class="font-bold text-white">${p} ${unit} plate</span>
+            <span class="text-sm font-extrabold text-amberc">${c}× per side</span>
+          </div>
+        `).join('');
+        const remNote = rem > 0.05 ? `<p class="text-xs text-slate-400 text-center mt-1">Remainder: ${rem.toFixed(1)} ${unit}/side (smallest plate: ${standardPlates[standardPlates.length-1]} ${unit})</p>` : '';
+        breakdownEl.innerHTML = `
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Load Each Side (${perSide.toFixed(1).replace(/\.0$/, '')} ${unit}/side)</div>
+          ${chips}
+          ${remNote}
+        `;
+      }
+
+      document.getElementById('plate-modal').classList.remove('hidden');
+    }
+
+    function closePlateModal() {
+      document.getElementById('plate-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. DIALOG & TOAST HELPERS (NO alert/confirm)
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openDialog(title, bodyHtml, actionsHtml) {
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-body').innerHTML = bodyHtml;
+      document.getElementById('dialog-actions').innerHTML = actionsHtml;
+      document.getElementById('dialog-modal').classList.remove('hidden');
+    }
+
+    function closeDialog() {
+      document.getElementById('dialog-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. RENDERING VIEWS
+    // =========================================================================
+    function setTab(tab) {
+      state.tab = tab;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function updateNavStyles() {
+      ['workout', 'maxes', 'schedule', 'install'].forEach(t => {
+        const btn = document.getElementById('nav-' + t);
+        if (state.tab === t) {
+          btn.classList.add('text-amberc');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('text-amberc');
+          btn.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    function render() {
+      updateNavStyles();
+      const main = document.getElementById('main-content');
+      if (state.tab === 'workout') main.innerHTML = renderWorkoutTab();
+      else if (state.tab === 'maxes') main.innerHTML = renderMaxesTab();
+      else if (state.tab === 'schedule') main.innerHTML = renderScheduleTab();
+      else if (state.tab === 'install') main.innerHTML = renderInstallTab();
+    }
+
+    // ---------------- WORKOUT TAB ----------------
+    function renderWorkoutTab() {
+      const { week, day } = state.current;
+      const w = getWorkout(week, day);
+      const prog = getWorkoutProgress(week, day);
+      const unit = state.settings.unit;
+
+      const weekOptions = Array.from({ length: 13 }, (_, i) => {
+        const wk = i + 1;
+        const m = WAVE_SCHEDULE[wk];
+        return `<option value="${wk}" ${wk === week ? 'selected' : ''}>Week ${wk} — P${m.phase}${m.deload ? ' (' + m.deloadLabel + ')' : ''}</option>`;
+      }).join('');
+
+      const dayButtons = DAY_NAMES.map((name, idx) => {
+        const active = idx === day;
+        const p = getWorkoutProgress(week, idx);
+        const isDone = state.completedDays[`w${week}_d${idx}`] || (p.total > 0 && p.done === p.total);
+        return `
+          <button onclick="selectDay(${idx})" class="relative h-11 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 ${active ? 'bg-amberc text-obsidian shadow-lg' : 'bg-surface border border-borderc text-slate-300'}">
+            <span>${name}</span>
+            ${isDone ? `<span class="w-2 h-2 rounded-full ${active ? 'bg-obsidian' : 'bg-emeraldc'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const exerciseCards = w.exercises.map((ex, exIdx) => {
+        const isMain = !!ex.mainLiftKey;
+        const logs = getExLog(week, day, ex);
+        const rpeIsHigh = String(ex.rpe).includes('10');
+
+        // Quick Warm-Up chips for Main Lifts
+        let wuHtml = '';
+        if (isMain) {
+          const wu50 = calcWaveWeight(ex.mainLiftKey, 0.50);
+          const wu65 = calcWaveWeight(ex.mainLiftKey, 0.65);
+          wuHtml = `
+            <div class="flex flex-wrap items-center gap-2 mt-2.5 mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Warm-Up:</span>
+              <button onclick="openPlateModal(${wu50}, '50% Warm-Up')" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderc text-xs font-semibold text-slate-200 active:scale-95">
+                50% · <span class="text-amberc font-bold">${wu50} ${unit}</span> × 6
+              </button>
+              <button onclick="openPlateModal(${wu65}, '65% Warm-Up')" class="px-2.5 py-1 rounded-lg bg-obsidian border border-borderc text-xs font-semibold text-slate-200 active:scale-95">
+                65% · <span class="text-amberc font-bold">${wu65} ${unit}</span> × 3
+              </button>
+            </div>
+          `;
+        }
+
+        // Working Set Rows
+        const setRows = Array.from({ length: ex.sets }, (_, sIdx) => {
+          const log = logs[sIdx] || { weight: '', reps: '', done: false };
+          let targetBadge = '';
+          let weightPlaceholder = 'wt';
+          let weightValue = log.weight;
+
+          if (isMain) {
+            const pct = ex.pcts[sIdx];
+            const calcW = calcWaveWeight(ex.mainLiftKey, pct);
+            const pctLabel = Math.round(pct * 1000) / 10 + '%';
+            const waveTag = ex.pcts.length === 3 ? (sIdx === 0 ? '-5%' : sIdx === 1 ? 'TOP' : '-2.5%') : (sIdx === 1 ? 'TOP' : 'DELOAD');
+            if (!weightValue && calcW > 0) weightValue = String(calcW);
+            targetBadge = `
+              <button onclick="openPlateModal(${weightValue || calcW}, 'Set ${sIdx + 1} (${pctLabel})')" class="flex flex-col items-start px-2 py-1 rounded-lg bg-amberc/10 border border-amberc/30 text-left active:scale-95">
+                <span class="text-[10px] font-extrabold text-amberc leading-none">${pctLabel} · ${waveTag}</span>
+                <span class="text-xs font-bold text-white leading-tight mt-0.5">${calcW} ${unit} <span class="text-slate-400 font-normal">× ${ex.reps}</span></span>
+              </button>
+            `;
+          } else {
+            const prevW = getPrevWeekWeight(week, day, ex.id, sIdx);
+            if (prevW) weightPlaceholder = prevW;
+            targetBadge = `<span class="text-xs font-semibold text-slate-300">${ex.reps}</span>`;
+          }
+
+          return `
+            <div class="grid grid-cols-[28px_1fr_72px_60px_44px] items-center gap-2 py-2 border-t border-borderc/70 ${log.done ? 'opacity-65' : ''}">
+              <div class="text-xs font-bold text-slate-400 text-center">${sIdx + 1}</div>
+              <div class="min-w-0">${targetBadge}</div>
+              <input
+                type="number"
+                inputmode="decimal"
+                placeholder="${ex.isHold ? '—' : weightPlaceholder}"
+                value="${weightValue}"
+                onchange="updateSetLog(${week}, ${day}, '${ex.id}', ${sIdx}, 'weight', this.value)"
+                class="h-11 w-full rounded-xl bg-obsidian border border-borderc px-2 text-center text-sm font-bold text-white placeholder-slate-500 focus:border-amberc focus:outline-none"
+              />
+              <input
+                type="text"
+                inputmode="numeric"
+                placeholder="${ex.reps.split(' ')[0]}"
+                value="${log.reps}"
+                onchange="updateSetLog(${week}, ${day}, '${ex.id}', ${sIdx}, 'reps', this.value)"
+                class="h-11 w-full rounded-xl bg-obsidian border border-borderc px-2 text-center text-sm font-bold text-white placeholder-slate-500 focus:border-amberc focus:outline-none"
+              />
+              <button
+                onclick="toggleSetDone(${week}, ${day}, '${ex.id}', ${sIdx}, ${ex.restSec}, '${ex.name.replace(/'/g, "\\'")}')"
+                class="w-11 h-11 rounded-xl flex items-center justify-center transition-all active:scale-90 ${log.done ? 'bg-emeraldc text-obsidian shadow-md shadow-emeraldc/20' : 'bg-surface2 border border-borderc text-slate-400'}"
+                aria-label="Complete set"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl p-4 border ${isMain ? 'bg-surface border-amberc/50 shadow-lg shadow-amberc/5' : 'bg-surface border-borderc'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  ${isMain ? `<span class="px-2 py-0.5 rounded-md bg-amberc text-obsidian text-[10px] font-black uppercase tracking-wider">Main Lift Wave</span>` : ''}
+                  ${ex.superset ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-[10px] font-extrabold uppercase">Superset ${ex.superset}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${rpeIsHigh ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-surface2 text-slate-300 border border-borderc'}">RPE ${ex.rpe}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-surface2 text-slate-400 text-[10px] font-semibold">Rest ${ex.restLabel}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-white leading-snug">${exIdx + 1}. ${ex.name}</h3>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${ex.note}</p>
+            ${wuHtml}
+            <div class="mt-3">
+              <div class="grid grid-cols-[28px_1fr_72px_60px_44px] gap-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <div class="text-center">Set</div>
+                <div>Target</div>
+                <div class="text-center">${unit}</div>
+                <div class="text-center">Reps</div>
+                <div class="text-center">Done</div>
+              </div>
+              ${setRows}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc px-4 pb-3 safe-top">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <select onchange="selectWeek(Number(this.value))" class="h-10 bg-surface border border-borderc rounded-xl px-3 text-sm font-extrabold text-white focus:border-amberc focus:outline-none">
+              ${weekOptions}
+            </select>
+            <div class="flex items-center gap-1.5">
+              ${w.deload ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-black uppercase tracking-wider">${w.deloadLabel}</span>` : `<span class="px-2.5 py-1 rounded-lg bg-amberc/15 border border-amberc/30 text-amberc text-[11px] font-bold">Phase ${w.phase}</span>`}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 mb-2.5">
+            ${dayButtons}
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="flex items-center gap-2.5">
+            <div class="flex-1 h-2 bg-surface2 rounded-full overflow-hidden">
+              <div class="h-full bg-emeraldc transition-all duration-300" style="width: ${prog.pct}%"></div>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400 tabular-nums">${prog.done}/${prog.total} sets</span>
+          </div>
+        </header>
+
+        <div class="px-4 pt-4 space-y-3.5">
+          <!-- Collapsible General Warm-Up -->
+          <div class="rounded-2xl bg-surface border border-borderc overflow-hidden">
+            <button onclick="toggleWarmup()" class="w-full px-4 py-3 flex items-center justify-between text-left active:bg-surface2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amberc"></span>
+                <span class="text-sm font-bold text-white">General Warm-Up (5–8 min)</span>
+              </div>
+              <svg class="w-5 h-5 text-slate-400 transition-transform ${state.warmupOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            ${state.warmupOpen ? `
+              <ul class="px-4 pb-3.5 pt-1 space-y-1.5 border-t border-borderc/60 text-xs text-slate-300 list-disc list-inside">
+                ${w.warmupItems.map(item => `<li>${item}</li>`).join('')}
+              </ul>
+            ` : ''}
+          </div>
+
+          <!-- Exercises -->
+          ${exerciseCards}
+
+          <!-- Mandatory Rest Day Badge -->
+          ${w.restAfterBadge ? `
+            <div class="rounded-2xl bg-amberc/10 border border-amberc/30 px-4 py-3 flex items-center gap-3">
+              <svg class="w-5 h-5 text-amberc shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="text-xs font-extrabold uppercase tracking-wide text-amber-200">${w.restAfterBadge}</span>
+            </div>
+          ` : ''}
+
+          <!-- Complete Workout CTA -->
+          <button onclick="finishWorkout()" class="w-full h-13 py-3.5 rounded-2xl bg-emeraldc text-obsidian font-extrabold text-sm shadow-lg shadow-emeraldc/20 active:scale-[0.99]">
+            Complete Workout &amp; Advance →
+          </button>
+        </div>
+      `;
+    }
+
+    // ---------------- MY MAXES TAB ----------------
+    function renderMaxesTab() {
+      const unit = state.settings.unit;
+      const estFront = Math.round((parseFloat(state.maxes.squat) || 0) * 0.8);
+
+      const waveRows = Array.from({ length: 13 }, (_, i) => {
+        const wk = i + 1;
+        const m = WAVE_SCHEDULE[wk];
+        const fmt = (key) => m.pcts.map(p => calcWaveWeight(key, p)).join(' / ');
+        return `
+          <tr class="border-t border-borderc/70 ${m.deload ? 'bg-rose-500/10' : ''}">
+            <td class="py-2 px-2 font-bold text-white whitespace-nowrap">Wk ${wk}${m.deload ? ' *' : ''}</td>
+            <td class="py-2 px-2 text-slate-300 tabular-nums whitespace-nowrap">${m.reps}</td>
+            <td class="py-2 px-2 text-amber-200 font-semibold tabular-nums whitespace-nowrap">${fmt('squat')}</td>
+            <td class="py-2 px-2 text-amber-200 font-semibold tabular-nums whitespace-nowrap">${fmt('bench')}</td>
+            <td class="py-2 px-2 text-amber-200 font-semibold tabular-nums whitespace-nowrap">${fmt('deadlift')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc px-4 pb-3 safe-top">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amberc">Auto-Calculator</p>
+          <h1 class="text-xl font-extrabold text-white">My 1-Rep Maxes</h1>
+        </header>
+
+        <div class="px-4 pt-4 space-y-4">
+          <!-- 1RM Inputs -->
+          <div class="rounded-2xl bg-surface border border-borderc p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Back Squat (${unit})</label>
+                <input type="number" inputmode="decimal" value="${state.maxes.squat}" oninput="updateMax('squat', this.value)" class="h-12 w-full rounded-xl bg-obsidian border border-borderc px-3 text-base font-extrabold text-amberc focus:border-amberc focus:outline-none" placeholder="275" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Bench Press (${unit})</label>
+                <input type="number" inputmode="decimal" value="${state.maxes.bench}" oninput="updateMax('bench', this.value)" class="h-12 w-full rounded-xl bg-obsidian border border-borderc px-3 text-base font-extrabold text-amberc focus:border-amberc focus:outline-none" placeholder="205" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Deadlift (${unit})</label>
+                <input type="number" inputmode="decimal" value="${state.maxes.deadlift}" oninput="updateMax('deadlift', this.value)" class="h-12 w-full rounded-xl bg-obsidian border border-borderc px-3 text-base font-extrabold text-amberc focus:border-amberc focus:outline-none" placeholder="335" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Front Squat (${unit})</label>
+                <input type="number" inputmode="decimal" value="${state.maxes.frontSquat}" oninput="updateMax('frontSquat', this.value)" class="h-12 w-full rounded-xl bg-obsidian border border-borderc px-3 text-base font-extrabold text-amberc placeholder-slate-500 focus:border-amberc focus:outline-none" placeholder="Auto: ${estFront}" />
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400">Leave Front Squat blank to auto-estimate at 80% of your Back Squat (${estFront} ${unit}).</p>
+          </div>
+
+          <!-- Quick 1RM Estimator -->
+          <div class="rounded-2xl bg-surface border border-borderc p-4">
+            <h2 class="text-sm font-extrabold text-white mb-1">Quick 1RM Estimator (Epley)</h2>
+            <p class="text-xs text-slate-400 mb-3">Enter any recent hard set (e.g., 225 × 5) to calculate and apply your 1RM.</p>
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+              <input id="est-weight" type="number" inputmode="decimal" placeholder="Weight (${unit})" oninput="calcEstimator()" class="h-11 rounded-xl bg-obsidian border border-borderc px-3 text-sm font-bold text-white focus:border-amberc focus:outline-none" />
+              <input id="est-reps" type="number" inputmode="numeric" placeholder="Reps (e.g. 5)" oninput="calcEstimator()" class="h-11 rounded-xl bg-obsidian border border-borderc px-3 text-sm font-bold text-white focus:border-amberc focus:outline-none" />
+            </div>
+            <div id="est-result-box" class="hidden rounded-xl bg-obsidian border border-amberc/30 p-3">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs text-slate-400">Estimated 1RM:</span>
+                <span id="est-value" class="text-lg font-black text-amberc">0 ${unit}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="applyEstimatedMax('squat')" class="h-9 rounded-lg bg-surface2 border border-borderc text-[11px] font-bold text-white active:scale-95">Squat</button>
+                <button onclick="applyEstimatedMax('bench')" class="h-9 rounded-lg bg-surface2 border border-borderc text-[11px] font-bold text-white active:scale-95">Bench</button>
+                <button onclick="applyEstimatedMax('deadlift')" class="h-9 rounded-lg bg-surface2 border border-borderc text-[11px] font-bold text-white active:scale-95">Deadlift</button>
+                <button onclick="applyEstimatedMax('frontSquat')" class="h-9 rounded-lg bg-surface2 border border-borderc text-[11px] font-bold text-white active:scale-95">Front Sq</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gym Settings -->
+          <div class="rounded-2xl bg-surface border border-borderc p-4 space-y-3">
+            <h2 class="text-sm font-extrabold text-white">Barbell &amp; Rounding Settings</h2>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Unit</label>
+                <select onchange="updateSetting('unit', this.value)" class="h-11 w-full rounded-xl bg-obsidian border border-borderc px-2.5 text-sm font-bold text-white">
+                  <option value="lbs" ${state.settings.unit === 'lbs' ? 'selected' : ''}>lbs</option>
+                  <option value="kg" ${state.settings.unit === 'kg' ? 'selected' : ''}>kg</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Round To</label>
+                <select onchange="updateSetting('rounding', Number(this.value))" class="h-11 w-full rounded-xl bg-obsidian border border-borderc px-2.5 text-sm font-bold text-white">
+                  <option value="5" ${state.settings.rounding === 5 ? 'selected' : ''}>5 ${unit}</option>
+                  <option value="2.5" ${state.settings.rounding === 2.5 ? 'selected' : ''}>2.5 ${unit}</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Barbell</label>
+                <input type="number" inputmode="decimal" value="${state.settings.barWeight}" onchange="updateSetting('barWeight', Number(this.value))" class="h-11 w-full rounded-xl bg-obsidian border border-borderc px-2.5 text-sm font-bold text-white text-center" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 13-Week Wave Preview Table -->
+          <div class="rounded-2xl bg-surface border border-borderc p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-extrabold text-white">13-Week Wave Preview</h2>
+              <span class="text-[10px] text-slate-400">-5% / Top / -2.5% (${unit})</span>
+            </div>
+            <div class="overflow-x-auto -mx-4 px-4">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="py-2 px-2">Wk</th>
+                    <th class="py-2 px-2">Reps</th>
+                    <th class="py-2 px-2">Squat</th>
+                    <th class="py-2 px-2">Bench</th>
+                    <th class="py-2 px-2">Deadlift</th>
+                  </tr>
+                </thead>
+                <tbody>${waveRows}</tbody>
+              </table>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-2">* Weeks 6 &amp; 13 are 2-set deload weeks.</p>
+          </div>
+
+          <!-- Backup / Restore -->
+          <div class="rounded-2xl bg-surface border border-borderc p-4">
+            <h2 class="text-sm font-extrabold text-white mb-2.5">Data Backup &amp; Reset</h2>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="exportData()" class="h-11 rounded-xl bg-surface2 border border-borderc text-xs font-bold text-slate-200 active:scale-95">Export JSON</button>
+              <button onclick="openImportDialog()" class="h-11 rounded-xl bg-surface2 border border-borderc text-xs font-bold text-slate-200 active:scale-95">Import JSON</button>
+              <button onclick="confirmReset()" class="h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300 active:scale-95">Reset All</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- SCHEDULE TAB ----------------
+    function renderScheduleTab() {
+      let totalDone = 0;
+      for (let w = 1; w <= 13; w++) {
+        for (let d = 0; d < 4; d++) {
+          const p = getWorkoutProgress(w, d);
+          if (state.completedDays[`w${w}_d${d}`] || (p.total > 0 && p.done === p.total)) totalDone++;
+        }
+      }
+      const overallPct = Math.round((totalDone / 52) * 100);
+
+      const phases = [
+        { num: 1, title: 'Phase 1: Base Hypertrophy', weeks: [1,2,3,4,5,6], color: 'text-amberc' },
+        { num: 2, title: 'Phase 2: Maximum Effort',   weeks: [7,8,9,10],    color: 'text-orange-400' },
+        { num: 3, title: 'Phase 3: Supercompensation',weeks: [11,12,13],    color: 'text-emerald-400' }
+      ];
+
+      const phaseBlocks = phases.map(ph => {
+        const rows = ph.weeks.map(wk => {
+          const meta = WAVE_SCHEDULE[wk];
+          const pills = DAY_NAMES.map((name, dIdx) => {
+            const p = getWorkoutProgress(wk, dIdx);
+            const isDone = state.completedDays[`w${wk}_d${dIdx}`] || (p.total > 0 && p.done === p.total);
+            const isCurrent = state.current.week === wk && state.current.day === dIdx;
+            return `
+              <button onclick="jumpToWorkout(${wk}, ${dIdx})" class="h-10 rounded-xl text-[11px] font-bold transition-all active:scale-95 border ${
+                isCurrent ? 'bg-amberc text-obsidian border-amberc shadow' :
+                isDone ? 'bg-emeraldc/20 text-emeraldc border-emeraldc/40' :
+                'bg-obsidian text-slate-300 border-borderc'
+              }">
+                ${name.split(' ')[0]}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-xl bg-surface2/60 border border-borderc/70 p-2.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-white">Week ${wk}</span>
+                ${meta.deload ? `<span class="text-[10px] font-black text-rose-300 uppercase">${meta.deloadLabel}</span>` : `<span class="text-[10px] font-semibold text-slate-400">${meta.pcts.map(x => Math.round(x*1000)/10 + '%').join(' / ')}</span>`}
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">${pills}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-surface border border-borderc p-4 space-y-2.5">
+            <h2 class="text-sm font-extrabold ${ph.color}">${ph.title}</h2>
+            ${rows}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc px-4 pb-3 safe-top">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amberc">13-Week Overview</p>
+          <div class="flex items-end justify-between">
+            <h1 class="text-xl font-extrabold text-white">Training Schedule</h1>
+            <span class="text-xs font-extrabold text-emeraldc">${totalDone}/52 (${overallPct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-surface2 rounded-full overflow-hidden mt-2">
+            <div class="h-full bg-emeraldc transition-all" style="width: ${overallPct}%"></div>
+          </div>
+        </header>
+
+        <div class="px-4 pt-4 space-y-4">
+          ${phaseBlocks}
+        </div>
+      `;
+    }
+
+    // ---------------- INSTALL TAB ----------------
+    function renderInstallTab() {
+      return `
+        <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc px-4 pb-3 safe-top">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amberc">iPhone PWA Setup</p>
+          <h1 class="text-xl font-extrabold text-white">Install on Home Screen</h1>
+        </header>
+
+        <div class="px-4 pt-4 space-y-4">
+          <div class="rounded-2xl bg-surface border border-borderc p-4 space-y-3.5">
+            <p class="text-sm text-slate-300 leading-relaxed">Install this tracker directly onto your iPhone so it opens full-screen like a native app and saves all your weights offline.</p>
+
+            <div class="flex gap-3 items-start">
+              <div class="w-7 h-7 rounded-full bg-amberc text-obsidian font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Open in Safari</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Make sure you are viewing this page in Apple Safari on your iPhone.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-3 items-start">
+              <div class="w-7 h-7 rounded-full bg-amberc text-obsidian font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Tap the Share Icon</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Tap the square with an upward arrow at the bottom center of Safari.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-3 items-start">
+              <div class="w-7 h-7 rounded-full bg-amberc text-obsidian font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Tap "Add to Home Screen"</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Scroll down the share sheet, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> in the top-right corner.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-surface border border-borderc p-4">
+            <h2 class="text-sm font-extrabold text-white mb-1">Keep a Permanent Offline Copy</h2>
+            <p class="text-xs text-slate-400 mb-3">Download this entire app as a single standalone HTML file you can save in iCloud Drive or Files.</p>
+            <button onclick="downloadStandalone()" class="w-full h-12 rounded-xl bg-amberc text-obsidian font-extrabold text-sm active:scale-[0.99]">
+              Download Standalone HTML Copy
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. INTERACTION HANDLERS
+    // =========================================================================
+    function selectWeek(wk) {
+      state.current.week = wk;
+      saveState();
+      render();
+    }
+
+    function selectDay(dayIdx) {
+      state.current.day = dayIdx;
+      saveState();
+      render();
+    }
+
+    function jumpToWorkout(wk, dayIdx) {
+      state.current = { week: wk, day: dayIdx };
+      state.tab = 'workout';
+      saveState();
+      render();
+    }
+
+    function toggleWarmup() {
+      state.warmupOpen = !state.warmupOpen;
+      saveState();
+      render();
+    }
+
+    function updateSetLog(week, dayIdx, exId, setIdx, field, value) {
+      const key = getLogKey(week, dayIdx, exId);
+      if (!state.logs[key]) state.logs[key] = [];
+      if (!state.logs[key][setIdx]) state.logs[key][setIdx] = { weight: '', reps: '', done: false };
+      state.logs[key][setIdx][field] = value;
+      saveState();
+    }
+
+    function toggleSetDone(week, dayIdx, exId, setIdx, restSec, exName) {
+      const key = getLogKey(week, dayIdx, exId);
+      if (!state.logs[key]) state.logs[key] = [];
+      if (!state.logs[key][setIdx]) state.logs[key][setIdx] = { weight: '', reps: '', done: false };
+      const nowDone = !state.logs[key][setIdx].done;
+      state.logs[key][setIdx].done = nowDone;
+      saveState();
+      if (nowDone && restSec > 0) {
+        startTimer(restSec, exName);
+      }
+      render();
+    }
+
+    function finishWorkout() {
+      const { week, day } = state.current;
+      state.completedDays[`w${week}_d${day}`] = true;
+      if (day < 3) {
+        state.current.day = day + 1;
+      } else if (week < 13) {
+        state.current.week = week + 1;
+        state.current.day = 0;
+      }
+      saveState();
+      stopTimer();
+      showToast('Workout saved! Ready for next session.');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateMax(key, val) {
+      state.maxes[key] = val;
+      saveState();
+      // Live update wave preview table without losing input focus
+      const tbody = document.querySelector('table tbody');
+      if (tbody) {
+        tbody.innerHTML = Array.from({ length: 13 }, (_, i) => {
+          const wk = i + 1;
+          const m = WAVE_SCHEDULE[wk];
+          const fmt = (k) => m.pcts.map(p => calcWaveWeight(k, p)).join(' / ');
+          return `
+            <tr class="border-t border-borderc/70 ${m.deload ? 'bg-rose-500/10' : ''}">
+              <td class="py-2 px-2 font-bold text-white whitespace-nowrap">Wk ${wk}${m.deload ? ' *' : ''}</td>
+              <td class="py-2 px-2 text-slate-300 tabular-nums whitespace-nowrap">${m.reps}</td>
+              <td class="py-2 px-2 text-amber-200 font-semibold tabular-nums whitespace-nowrap">${fmt('squat')}</td>
+              <td class="py-2 px-2 text-amber-200 font-semibold tabular-nums whitespace-nowrap">${fmt('bench')}</td>
+              <td class="py-2 px-2 text-amber-200 font-semibold tabular-nums whitespace-nowrap">${fmt('deadlift')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateSetting(key, val) {
+      state.settings[key] = val;
+      if (key === 'unit') {
+        state.settings.barWeight = val === 'kg' ? 20 : 45;
+      }
+      saveState();
+      render();
+    }
+
+    let lastEstimated1RM = 0;
+    function calcEstimator() {
+      const w = parseFloat(document.getElementById('est-weight').value);
+      const r = parseFloat(document.getElementById('est-reps').value);
+      const box = document.getElementById('est-result-box');
+      if (w > 0 && r > 0) {
+        lastEstimated1RM = r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30));
+        document.getElementById('est-value').textContent = `${lastEstimated1RM} ${state.settings.unit}`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function applyEstimatedMax(key) {
+      if (!lastEstimated1RM) return;
+      state.maxes[key] = lastEstimated1RM;
+      saveState();
+      showToast(`Applied ${lastEstimated1RM} ${state.settings.unit} to ${key}!`);
+      render();
+    }
+
+    function exportData() {
+      const json = JSON.stringify(state, null, 2);
+      openDialog(
+        'Export Backup JSON',
+        `<p class="text-xs text-slate-400 mb-2">Copy this backup text to save your maxes and workout logs:</p>
+         <textarea id="export-area" readonly class="w-full h-40 rounded-xl bg-obsidian border border-borderc p-2.5 text-[11px] font-mono text-slate-200">${json}</textarea>`,
+        `<button onclick="closeDialog()" class="h-10 px-4 rounded-xl bg-surface2 text-xs font-bold text-slate-200">Close</button>
+         <button onclick="copyExport()" class="h-10 px-4 rounded-xl bg-amberc text-obsidian text-xs font-extrabold">Copy JSON</button>`
+      );
+    }
+
+    function copyExport() {
+      const el = document.getElementById('export-area');
+      el.select();
+      document.execCommand('copy');
+      closeDialog();
+      showToast('Backup JSON copied!');
+    }
+
+    function openImportDialog() {
+      openDialog(
+        'Import Backup JSON',
+        `<p class="text-xs text-slate-400 mb-2">Paste your previously exported JSON below:</p>
+         <textarea id="import-area" class="w-full h-40 rounded-xl bg-obsidian border border-borderc p-2.5 text-[11px] font-mono text-slate-200" placeholder='{"maxes": ...}'></textarea>`,
+        `<button onclick="closeDialog()" class="h-10 px-4 rounded-xl bg-surface2 text-xs font-bold text-slate-200">Cancel</button>
+         <button onclick="performImport()" class="h-10 px-4 rounded-xl bg-emeraldc text-obsidian text-xs font-extrabold">Restore</button>`
+      );
+    }
+
+    function performImport() {
+      try {
+        const raw = document.getElementById('import-area').value.trim();
+        const parsed = JSON.parse(raw);
+        state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+        saveState();
+        closeDialog();
+        showToast('Backup restored!');
+        render();
+      } catch (e) {
+        showToast('Invalid JSON format');
+      }
+    }
+
+    function confirmReset() {
+      openDialog(
+        'Reset All Progress?',
+        `<p class="text-sm text-slate-300">This will clear all logged sets, completed workouts, and reset your 1RMs to defaults.</p>`,
+        `<button onclick="closeDialog()" class="h-10 px-4 rounded-xl bg-surface2 text-xs font-bold text-slate-200">Cancel</button>
+         <button onclick="doReset()" class="h-10 px-4 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Yes, Reset</button>`
+      );
+    }
+
+    function doReset() {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      closeDialog();
+      stopTimer();
+      showToast('All data reset');
+      render();
+    }
+
+    function downloadStandalone() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ppl_home_gym_tracker.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Standalone HTML downloaded!');
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
